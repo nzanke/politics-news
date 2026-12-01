@@ -45,6 +45,7 @@
     });
     return;
   }
+  if (!$('seg')) return;   // 記事一覧以外（分類なしの確認ページなど）では何もしない
   var lastG = '';
   function ymd(t) { return t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); }
   function mon(e) { var m = /^(\d{4})-(\d{2})/.exec(e.d || ''); return m ? m[1] + '年' + (+m[2]) + '月' : '日付なし'; }

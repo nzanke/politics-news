@@ -79,11 +79,27 @@ body = f'''<div class="seg" id="seg">{btns}</div>
 <div class="opts"><label><input type="checkbox" id="old"> 古い順</label><label><input type="checkbox" id="big"> 伝えた記事の多い順</label></div>
 <div class="cbar"><p class="count" id="count"></p>{ABOUT}</div>
 <ul class="ulist" id="list"></ul>
-<button class="more" id="more" hidden>さらに表示</button>'''
+<button class="more" id="more" hidden>さらに表示</button>
+<p class="tolink"><a href="unclassified.html">分類なしの記事を抜粋と並べて確認する</a></p>'''
 page('search.html', f'記事一覧 | {SITE}', '政治のニュースを30分ごとに集め、分野・サイト・見出しで絞り込める一覧', body, 'window.SITES=' + json.dumps(SITES, ensure_ascii=False))
 
 # ---- 今日の新着（ジャンルごと。どの日を「今日」にするかは見る人の時計で決める）
 body = '''<div class="cbar"><p class="count" id="tcount"></p></div>
 <div id="today"></div>'''
 page('index.html', SITE, '政治のニュースを30分ごとに集め、今日の新着をジャンルごとに並べたページ', body, 'window.RECENT="recent.json?v=' + RECENT_V + '";window.GENRES=' + json.dumps(NEWS.get('genres', []), ensure_ascii=False))
+# ---- 分類なしの確認（次の規則を考えるための一覧。抜粋の頭を添える。メニューには出さず、記事一覧の下からリンク）
+DESC = {}
+_p = D('data', 'rss.jsonl')
+if os.path.exists(_p):
+    for _l in open(_p, encoding='utf-8'):
+        _r = json.loads(_l); DESC[_r['u']] = _r.get('desc', '')
+import re as _re
+def head(u):
+    d = _re.sub(r'^.*?=\d{1,2}日[^ ]*\s', '', DESC.get(u, ''))   # 頭の写真説明（「〜=20日、国会内」）を外す
+    return d[:110] + ('…' if len(d) > 110 else '')
+none = [e for e in NEWS['items'] if e['g'] == ['分類なし']]
+rows = ''.join(f'<li class="ur uc"><span class="ud">{esc(e["d"][5:].replace("-", "/"))}</span><span class="sb"><a class="un" href="{esc(e["u"])}" target="_blank" rel="noopener">{esc(e["t"])}</a> <small class="ucs">{esc(e["s"].split(":")[-1].strip())}</small><span class="uch">{esc(head(e["u"]))}</span></span></li>' for e in none)
+body = f'''<p class="count">分類なし {len(none)} 件（全 {len(NEWS["items"])} 件）。見出しと RSS の抜粋の頭を並べています。新しい規則を考えるための確認用のページです。</p>
+<ul class="ulist">{rows}</ul>'''
+page('unclassified.html', f'分類なしの確認 | {SITE}', '分類なしの記事を抜粋の頭と並べた確認用の一覧', body)
 print('組み立て', len(NEWS['items']), '件')
