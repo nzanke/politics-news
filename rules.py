@@ -103,6 +103,7 @@ def cats(t, desc=''):
     if re.search(r'野党「[^」]+」', t): out.append('政党')
     if re.search(r'自民に.*?が浮上', t): out.append('政党')   # 見出しに「自民に〜が浮上」（依頼者の判断、2026-11-23）   # 見出しに「野党「〜」」（依頼者の判断、2026-11-21）
     if OPPOSITION_HEAD.match(t): out.append('政党')
+    if re.search(r'自民[^、「」\s]{1,8}、', t): out.append('政党')   # 見出しに「自民（議連・総務会・税調など）、」（依頼者の判断、2026-12-01）
     if re.search(r'衆院|参院', t) and re.search(r'(?:衆院|参院)(?:本会議|[^。、「」\s]{0,15}?(?:委員会|審査会))', desc): out.append('国会')   # 見出しに「衆院」「参院」、抜粋に「（衆院・参院）（本会議・〜委員会）」の両方（依頼者の判断、2026-12-01。ほかのカテゴリにも入る記事でも国会に入れる）
     if LOCAL_HEAD.match(t) and not re.match(r'\s*(?:【[^】]+】\s*)?(?:政府|副?首都|幕府)、', t): out.append('地方政治')   # 見出しが「（自治体名）、」で始まる（依頼者の判断、2026-12-01）
     if re.search(PREF_RX, t) and PREF_ASSEMBLY.search(desc): out.append('地方政治')   # 見出しに都道府県名、抜粋に「（都道府県名）（市町村）議会」の両方（依頼者の判断、2026-11-30）
